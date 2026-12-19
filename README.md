@@ -10,3 +10,7 @@ Default community health files for repositories owned by [jaz-on](https://github
 To copy into each repository:
 
 - [Release notes categories](templates/release.yml), as `.github/release.yml`
+
+Reusable workflows:
+
+- [WordPress plugin zip](.github/workflows/wp-plugin-zip.yml): builds the plugin zip and attaches it to the release
