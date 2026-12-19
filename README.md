@@ -6,3 +6,7 @@ Default community health files for repositories owned by [jaz-on](https://github
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Funding](.github/FUNDING.yml)
+
+To copy into each repository:
+
+- [Release notes categories](templates/release.yml), as `.github/release.yml`
