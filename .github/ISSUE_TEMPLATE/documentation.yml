@@ -1,0 +1,11 @@
+name: Documentation
+description: Something missing or wrong in the docs.
+labels: ["documentation"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and where
+      description: The page or file, and what should change.
+    validations:
+      required: true
