@@ -13,4 +13,5 @@ To copy into each repository:
 
 Reusable workflows:
 
+- [PHP CI](.github/workflows/php-ci.yml): PHPStan and PHPUnit for WordPress plugins and themes
 - [WordPress plugin zip](.github/workflows/wp-plugin-zip.yml): builds the plugin zip and attaches it to the release
