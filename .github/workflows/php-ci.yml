@@ -1,0 +1,70 @@
+# Reusable workflow: PHPStan and PHPUnit for WordPress plugins and themes.
+# Public, so private and public jaz-on repositories can both call it:
+#   uses: jaz-on/.github/.github/workflows/php-ci.yml@main
+name: PHP CI
+
+on:
+  workflow_call:
+    inputs:
+      php-version:
+        description: PHP version.
+        type: string
+        default: '8.3'
+      php-extensions:
+        description: Extra PHP extensions, comma-separated.
+        type: string
+        default: ''
+      wp-core:
+        description: Download WordPress and export WP_CORE_DIR (tests that read the core HTML API).
+        type: boolean
+        default: false
+      phpunit:
+        description: Run `composer test`.
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHPStan and PHPUnit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.php-version }}
+          extensions: ${{ inputs.php-extensions }}
+          coverage: none
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: PHPStan
+        run: composer run phpstan
+
+      # Tests that read the core HTML API (WP_HTML_Tag_Processor) need a copy of WordPress.
+      - name: Fetch WordPress core
+        if: ${{ inputs.wp-core }}
+        run: |
+          curl -sSL https://wordpress.org/latest.tar.gz | tar xz -C "$RUNNER_TEMP"
+          echo "WP_CORE_DIR=$RUNNER_TEMP/wordpress" >> "$GITHUB_ENV"
+
+      - name: PHPUnit
+        if: ${{ inputs.phpunit }}
+        run: composer test
